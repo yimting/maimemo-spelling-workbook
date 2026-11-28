@@ -15,6 +15,7 @@ Recognizing a word during flashcard review does not guarantee accurate spelling 
 - **Zero Dependencies, Works Offline**: Open `maimemo_spelling_check.html` directly in any browser. Includes an embedded **Kalam** handwriting font and a 1,000+ word built-in dictionary (Chinese meanings, part of speech, US/UK IPA, and cloze example sentences).
 - **Full Daily Plan Sync (Completed + Pending)**: Run `启动墨墨练习.command` (Python 3 standard library only) to sync your entire daily schedule from the MaiMemo Open API, automatically subdividing queries for plans larger than 1,000 words.
 - **Memory-Only Token Privacy**: Your MaiMemo API token stays strictly in volatile browser memory—never saved to `localStorage`, `sessionStorage`, cookies, logs, or disk. The loopback server (`127.0.0.1:18736`) enforces strict `Host` and `Origin` validation and blocks redirects.
+- **Reload and resume**. Reloading before answering or after finishing shuffles a fresh round. During practice, the browser restores the question order, position, graded answers and drafts. The checkpoint and synced word list stay in local browser storage.
 
 ---
 

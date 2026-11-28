@@ -163,7 +163,7 @@ function updateScopes() {
     option.hidden = !synced && ['pending','done'].includes(option.value);
   }
 }
-function usePlan(data) {
+function usePlan(data, restoring = false) {
   if (!Array.isArray(data.items)) throw Error('Invalid plan');
   const seen = new Set(), next = [];
   for (const item of data.items) {
@@ -179,8 +179,9 @@ function usePlan(data) {
   key = 'maimemo-synced-spelling-errors-v1';
   errors = loadErrors();
   $('scope').value = 'all';
+  syncedPlan = {capped: !!data.capped, items: next.map(({word, finished, first_response}) => ({word, finished, first_response}))};
   updateScopes();
-  resetPool();
+  if (!restoring) resetPool();
   $('deckSource').textContent = '今日计划 · ' + words.length + ' 词（未完成 ' + matching('pending').length + '）' +
     (data.capped ? ' · 已达接口上限，列表可能不完整' : '');
 }
@@ -189,8 +190,100 @@ function resetPool() {
   groups();
 }
 
-function groups(){const n=+$('size').value;$('group').innerHTML=Array.from({length:Math.ceil(pool.length/n)},(_,i)=>'<option value="'+i+'">'+(i*n+1)+'–'+Math.min(pool.length,(i+1)*n)+'</option>').join('');openGroup()}
-function openGroup(){const n=+$('size').value,i=+$('group').value;sheet=pool.slice(n*i,n*(i+1));cursor=0;results.clear();render()}
+const roundKey = 'maimemo-round-v1-' + builtIn.map(w => w.word).join('.');
+let syncedPlan = null;
+
+function shufflePool(previousFirst, firstIndex = 0) {
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  if (pool.length > 1 && pool[firstIndex]?.idx === previousFirst) {
+    const other = pool.findIndex(w => w.idx !== previousFirst);
+    if (other >= 0) [pool[firstIndex], pool[other]] = [pool[other], pool[firstIndex]];
+  }
+}
+
+function saveRound() {
+  const batchMode = $('mode').value === 'batch';
+  const inputs = batchMode ? [...$('card').querySelectorAll('.item input')] : [$('answer')];
+  const drafts = inputs.map(input => input && !input.readOnly ? input.value : '');
+  const active = results.size < sheet.length && (results.size > 0 || drafts.some(Boolean));
+  const saved = {
+    plan: syncedPlan, scope: $('scope').value, size: $('size').value, group: +$('group').value,
+    mode: $('mode').value, accent: $('accent').value, first: sheet[0]?.idx,
+    progress: active ? {order: pool.map(w => w.idx), cursor, answers: [...results], drafts} : null
+  };
+  try {localStorage.setItem(roundKey, JSON.stringify(saved))}
+  catch { $('storageStatus').textContent = '浏览器无法保存练习进度。' }
+}
+
+function restoreRound() {
+  let saved;
+  try {saved = JSON.parse(localStorage.getItem(roundKey))} catch {}
+  if (saved?.plan) {
+    try {usePlan(saved.plan, true)} catch {saved = null}
+  }
+  updateScopes();
+  for (const id of ['size', 'scope', 'mode', 'accent']) {
+    if ([...$(id).options].some(o => !o.hidden && o.value === saved?.[id])) $(id).value = saved[id];
+  }
+  const group = Number.isSafeInteger(saved?.group) ? saved.group : 0;
+  const progress = saved?.progress;
+  if (progress) {
+    try {
+      const byId = new Map(words.map(w => [w.idx, w]));
+      const ordered = progress.order.map(id => byId.get(id));
+      if (ordered.some(w => !w)) throw Error('Unknown word');
+      pool = ordered;
+      setGroup(group);
+      selectSheet();
+      if (!Number.isInteger(progress.cursor) || !sheet[progress.cursor]) throw Error('Unknown question');
+      const answers = new Map(progress.answers);
+      for (const [id, answer] of answers) {
+        if (!sheet.some(w => w.idx === id) || typeof answer?.given !== 'string' || typeof answer.correct !== 'boolean') throw Error('Invalid answer');
+      }
+      if (!Array.isArray(progress.drafts) || !progress.drafts.every(s => typeof s === 'string')) throw Error('Invalid drafts');
+      cursor = progress.cursor;
+      results = answers;
+      render();
+      if ($('mode').value === 'batch') {
+        sheet.forEach((w,i) => $('a'+i).value = progress.drafts[i] || '');
+      } else if (!results.has(sheet[cursor].idx)) {
+        $('answer').value = progress.drafts[0] || '';
+      }
+      return;
+    } catch { /* An outdated or damaged checkpoint starts a fresh round. */ }
+  }
+  pool = matching($('scope').value);
+  setGroup(group);
+  shufflePool(saved?.first, +$('size').value * +$('group').value);
+  openGroup();
+}
+
+function setGroup(index = 0) {
+  const size = +$('size').value;
+  const count = Math.ceil(pool.length / size);
+  const select = $('group');
+  select.replaceChildren();
+  for (let i = 0; i < count; i++) {
+    select.add(new Option((i * size + 1) + '–' + Math.min(pool.length, (i + 1) * size), i));
+  }
+  if (count) select.selectedIndex = Math.max(0, Math.min(index, count - 1));
+}
+function groups(){setGroup();openGroup()}
+function selectSheet() {
+  const size = +$('size').value, start = size * +$('group').value;
+  sheet = pool.slice(start, start + size);
+}
+function openGroup() {
+  selectSheet();
+  cursor = 0;
+  results.clear();
+  render();
+  saveRound();
+}
+
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function diff(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},()=>Array(n+1).fill(0));for(let i=m;i>=0;i--)for(let j=n;j>=0;j--)d[i][j]=i===m?n-j:j===n?m-i:a[i]===b[j]?d[i+1][j+1]:1+Math.min(d[i+1][j],d[i][j+1],d[i+1][j+1]);
 let i=0,j=0,out='';while(i<m||j<n){if(i<m&&j<n&&a[i]===b[j]){out+=esc(a[i++]);j++}else if(i<m&&j<n&&d[i][j]===1+d[i+1][j+1])out+='<del>'+esc(a[i++])+'</del><ins>'+esc(b[j++])+'</ins>';else if(i<m&&d[i][j]===1+d[i+1][j])out+='<del>'+esc(a[i++])+'</del>';else out+='<ins>'+esc(b[j++])+'</ins>'}return out}
@@ -205,13 +298,18 @@ card.innerHTML='<small class="meta">本组　'+(cursor+1)+' / '+sheet.length+'</
 '<div class="line"><button id="read">听单词</button><button id="slow">慢读单词</button><button id="hint">首尾提示</button><button id="ipa">音标提示</button></div><p id="hints" role="status"></p><form id="entry"><label>你的拼写<br><input class="response" id="answer" maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false"></label> <button class="primary" type="submit">'+(graded?(cursor+1===sheet.length?'查看结果':'下一词'):'判分 ↵')+'</button></form><div id="feedback" aria-live="polite"></div>';
 $('ipa').disabled=!($('accent').value==='en-GB'?w.ipa_uk:w.ipa_us);$('read').onclick=()=>speak(w.word);$('slow').onclick=()=>speak(w.word,true);$('hint').onclick=()=>$('hints').textContent=w.word[0]+' ··· '+w.word.slice(-1)+'　共 '+w.word.length+' 个字母';$('ipa').onclick=()=>$('hints').textContent=$('accent').value==='en-GB'?w.ipa_uk:w.ipa_us;
 if(graded){$('answer').value=results.get(w.idx).given;$('answer').readOnly=true;$('feedback').innerHTML='<p>'+feedback(w)+'</p>'+(w.cloze_en?'<button id="sentence">慢速跟读例句</button>':'');if($('sentence')) $('sentence').onclick=()=>speak(w.cloze_en.replace('___',w.word),true)}
-$('entry').onsubmit=e=>{e.preventDefault();if(!graded){mark(w,$('answer').value);render()}else if(++cursor<sheet.length)render();else summary()};$('answer').focus({preventScroll:true});if(listen&&!graded)speak(w.word)}
+$('entry').onsubmit=e=>{e.preventDefault();if(!graded){mark(w,$('answer').value);render()}else if(++cursor<sheet.length)render();else summary();saveRound()};$('answer').focus({preventScroll:true});if(listen&&!graded)speak(w.word)}
 function score(){return [...results.values()].filter(r=>r.correct).length}
 function recap(){const ok=score();return '<h2>'+ok+' / '+sheet.length+' 正确</h2><p>正确率 '+Math.round(100*ok/sheet.length)+'% · 错词 '+(sheet.length-ok)+' 个</p><div class="line"><button id="again">本组再练</button><button id="copy">复制本组错词</button></div><div id="copyStatus" role="status"></div>'}
 function actions(){const missed=sheet.filter(w=>!results.get(w.idx).correct).map(w=>w.word).join('\n');$('again').onclick=()=>$('scope').value==='errors'?resetPool():openGroup();$('copy').disabled=!missed;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(missed);$('copyStatus').textContent='已复制，每行一个词。'}catch(e){$('copyStatus').innerHTML='<label>选中后复制<textarea readonly></textarea></label>';const area=$('copyStatus').querySelector('textarea');area.value=missed;area.select()}}}
 function summary(){stop();$('card').innerHTML=recap();actions()}
-function batch(){const graded=results.size===sheet.length;$('card').innerHTML='<small class="meta">本组共 '+sheet.length+' 词</small><h2>整卷默写</h2><form id="paper">'+sheet.map((w,i)=>'<div class="item"><label><b>'+(i+1)+'. '+esc(w.zh||'听音拼写')+'</b>　'+esc(w.pos||'')+'<br><span class="example">'+esc(w.cloze_en||'')+'</span><br><input id="a'+i+'" maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false" '+(graded?'readonly':'')+'></label>'+(!graded&&!w.zh?'<button type="button" data-sound="'+i+'">听单词</button>':'')+(!graded&&(w.finished===false||!w.zh)?spellingHint(w):'')+(graded?'<p>'+feedback(w)+'</p>':'')+'</div>').join('')+(graded?'':'<p><button class="primary">批改本卷</button></p>')+'</form>'+(graded?recap():'');for(const btn of $('paper').querySelectorAll('[data-sound]'))btn.onclick=()=>speak(sheet[Number(btn.dataset.sound)].word);if(graded){sheet.forEach((w,i)=>$('a'+i).value=results.get(w.idx).given);actions()}$('paper').onsubmit=e=>{e.preventDefault();if(graded)return;sheet.forEach((w,i)=>mark(w,$('a'+i).value));batch();$('again').scrollIntoView({block:'center'})}}
-$('scope').onchange=resetPool;$('size').onchange=groups;$('group').onchange=openGroup;$('mode').onchange=openGroup;$('accent').onchange=stop;$('shuffle').onclick=()=>{for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}groups()};updateScopes();resetPool()
+function batch(){const graded=results.size===sheet.length;$('card').innerHTML='<small class="meta">本组共 '+sheet.length+' 词</small><h2>整卷默写</h2><form id="paper">'+sheet.map((w,i)=>'<div class="item"><label><b>'+(i+1)+'. '+esc(w.zh||'听音拼写')+'</b>　'+esc(w.pos||'')+'<br><span class="example">'+esc(w.cloze_en||'')+'</span><br><input id="a'+i+'" maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false" '+(graded?'readonly':'')+'></label>'+(!graded&&!w.zh?'<button type="button" data-sound="'+i+'">听单词</button>':'')+(!graded&&(w.finished===false||!w.zh)?spellingHint(w):'')+(graded?'<p>'+feedback(w)+'</p>':'')+'</div>').join('')+(graded?'':'<p><button class="primary">批改本卷</button></p>')+'</form>'+(graded?recap():'');for(const btn of $('paper').querySelectorAll('[data-sound]'))btn.onclick=()=>speak(sheet[Number(btn.dataset.sound)].word);if(graded){sheet.forEach((w,i)=>$('a'+i).value=results.get(w.idx).given);actions()}$('paper').onsubmit=e=>{e.preventDefault();if(graded)return;sheet.forEach((w,i)=>mark(w,$('a'+i).value));batch();saveRound();$('again').scrollIntoView({block:'center'})}}
+$('scope').onchange=resetPool;$('size').onchange=groups;$('group').onchange=openGroup;$('mode').onchange=openGroup;$('accent').onchange=()=>{stop();saveRound()};
+$('shuffle').onclick=()=>{shufflePool(sheet[0]?.idx);groups()};
+$('card').addEventListener('input', event => {
+  if (event.target.matches('#answer, .item input')) saveRound();
+});
+restoreRound();
 const fonts = {
   hand: 'Kalam, cursive', serif: 'Georgia, "Times New Roman", serif',
   sans: 'Arial, sans-serif', mono: 'Menlo, Consolas, monospace'
@@ -238,7 +336,7 @@ $('settingsClose').onclick = () => $('settings').close();
 
 const connectedMode = location.origin === 'http://127.0.0.1:18736';
 $('connectionHelp').textContent = connectedMode
-  ? 'Token 仅在当前页面内存中保留。同步会载入当天已完成和未完成的词；关闭或刷新页面后可重新同步。'
+  ? 'Token 仅在当前页面内存中保留。同步会载入当天已完成和未完成的词；练习进度保存在本机，刷新后可继续。'
   : '双击同目录的「启动墨墨练习.command」，在打开的页面输入 Token 即可同步今日计划。';
 let ongoing;
 function updateConnection() {

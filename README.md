@@ -22,6 +22,7 @@
 - **单文件离线即用**：打开 `maimemo_spelling_check.html` 即可开始练习，内置 Kalam 手写体与 1,000+ 高频词释义/音标/挖空例句词典，无需安装任何前端依赖或构建工具。
 - **墨墨今日完整计划同步**：双击运行 `启动墨墨练习.command`（仅使用 Python 3 标准库），通过本机回环服务（`127.0.0.1:18736`）连接墨墨开放 API，一键拉取当天**已完成**与**未完成（待背新词）**的全部计划词表（自动细分突破单次 1,000 词上限）。
 - **隐私与凭据零落盘**：API Token 仅保存在当前浏览器页面内存中，绝不写入 `localStorage`、`sessionStorage`、Cookie、终端日志或本地文件；服务端严格校验 `Host` 与 `Origin`，防止跨站请求与重定向泄露。
+- **刷新与续练**：未作答或已完成时，刷新会在当前范围重新洗牌。答题中刷新会恢复原题序、题号、已判答案和输入草稿。浏览器在本机保存练习进度及同步词表。
 - **中国传统色纸感视觉**：采用苍绿（`#223e36`）、青灰（`#2b333e`）、银白（`#f1f0ed`）与雪白（`#fffef9`）配色，还原安静专注的纸质练习簿书写体验。
 
 ---
@@ -95,6 +96,7 @@ Recognizing an English word on a flashcard does not always mean you can spell it
 - **Single-File & Offline-First**: Open `maimemo_spelling_check.html` directly in any modern browser—zero npm packages, zero build steps, with an embedded **Kalam** handwriting font and a 1,000+ word offline dictionary (definitions, part of speech, US/UK IPA, and cloze sentences).
 - **Full MaiMemo Daily Plan Sync**: Launch `启动墨墨练习.command` (pure Python 3 standard library) to start a local loopback bridge (`127.0.0.1:18736`) that fetches **both completed and pending (unlearned)** words from your MaiMemo daily study plan, automatically subdividing filters to handle plans over 1,000 words.
 - **Strict Zero-Persistence Token Security**: Your MaiMemo API token lives exclusively in volatile page memory—never written to `localStorage`, `sessionStorage`, cookies, logs, or disk. The loopback server enforces strict `Host` and `Origin` checks (`127.0.0.1:18736`), blocks HTTP redirects, and disables access logs.
+- **Reload and resume**. Reloading before answering or after finishing shuffles a fresh round. During practice, the browser restores the question order, position, graded answers and drafts. The checkpoint and synced word list stay in local browser storage.
 - **Calm Traditional Ink-and-Paper Palette**: Crafted with traditional Chinese colors—Pine Green (`#223e36`), Slate Ink (`#2b333e`), Warm Silver (`#f1f0ed`), and Snow Paper (`#fffef9`)—for distraction-free study on desktop and mobile viewports.
 
 ---
