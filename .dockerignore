@@ -1,0 +1,9 @@
+.git
+.gitignore
+docs/
+audio/
+__pycache__/
+*.pyc
+*.md
+LICENSE
+.DS_Store

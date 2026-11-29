@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  maimemo-spelling:
+    build: .
+    image: maimemo-spelling-workbook:latest
+    container_name: maimemo-spelling
+    restart: unless-stopped
+    ports:
+      # 宿主机端口 : 容器端口（如果 18736 被占用，可修改为 "8080:18736"）
+      - "18736:18736"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=18736
+      - NO_BROWSER=1
+      # 【可选·推荐】配置墨墨 API Token。配置后容器后台自动托管，每天打开网页自动拉取当天学习计划，无需手动输入
+      # - MAIMEMO_TOKEN=your_maimemo_api_token_here
+    # 可选：如果希望热更新前端页面或自定义词表，取消下方注释挂载即可
+    # volumes:
+    #   - ./maimemo_spelling_check.html:/app/maimemo_spelling_check.html:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18736/')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

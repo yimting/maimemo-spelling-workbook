@@ -114,7 +114,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <dialog id="settings" aria-labelledby="settingsTitle"><div class="dialogHead"><h2 id="settingsTitle">练习设置</h2><button id="settingsClose" aria-label="关闭设置">关闭</button></div>
 <fieldset><legend>英文书写</legend><label>单词字体<select id="font"><option value="hand">Kalam 手写体</option><option value="serif">衬线体</option><option value="sans">无衬线体</option><option value="mono">等宽体</option></select></label>
 <label for="fontSize">字号　<output id="sizeValue"></output></label><input id="fontSize" type="range" min="18" max="38" value="25"><p class="sample" lang="en">Notebook · Aa Bb Cc</p></fieldset>
-<fieldset><legend>墨墨账户</legend><label for="apiToken">API Token</label><input type="password" id="apiToken" maxlength="2048" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="输入或替换墨墨 Token"><p id="connectionHelp"></p>
+<fieldset><legend>墨墨账户</legend><label for="apiToken">API Token</label><input type="password" id="apiToken" maxlength="2048" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="输入或替换墨墨 Token"><div style="margin:8px 0"><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);font-size:13px"><input type="checkbox" id="rememberToken" style="width:auto;margin:0;cursor:pointer"><span>在此设备记住 Token（每日自动同步）</span></label></div><p id="connectionHelp"></p>
 <div class="line"><button id="syncToday" class="primary">同步今日全部单词</button><button id="checkToken">验证并查看今日进度</button><button id="clearToken">清除 Token</button></div><p id="connectionStatus" role="status"></p></fieldset></dialog></main>
 <script>
 let words=[{"idx": 1, "word": "embrace", "finished": true, "first_response": "FORGET", "ipa_us": "/ɛmˈbɹeɪs/", "ipa_uk": "/ɛmbɹˈeɪs/", "pos": "v.", "zh": "拥抱", "cloze_en": "They rushed to ___ their daughter.", "cloze_zh": "他们跑过去拥抱女儿。"}, {"idx": 2, "word": "strive", "finished": true, "first_response": "FORGET", "ipa_us": "/ˈstɹaɪv/", "ipa_uk": "/stɹˈaɪv/", "pos": "v.", "zh": "努力，力求", "cloze_en": "We ___ to make each lesson clearer.", "cloze_zh": "我们力求把每节课讲得更清楚。"}, {"idx": 3, "word": "thrive", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/ˈθɹaɪv/", "ipa_uk": "/θɹˈaɪv/", "pos": "v.", "zh": "茁壮成长", "cloze_en": "These herbs ___ in full sun.", "cloze_zh": "这些香草在充足的阳光下长势良好。"}, {"idx": 4, "word": "cave", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/ˈkeɪv/", "ipa_uk": "/keɪv/", "pos": "n.", "zh": "洞穴", "cloze_en": "Bats slept inside the dark ___.", "cloze_zh": "蝙蝠在漆黑的洞穴里睡觉。"}, {"idx": 5, "word": "carve", "finished": true, "first_response": "FORGET", "ipa_us": "/ˈkɑɹv/", "ipa_uk": "/kˈɑːv/", "pos": "v.", "zh": "雕刻", "cloze_en": "They ___ small birds from wood.", "cloze_zh": "他们用木头雕刻小鸟。"}, {"idx": 6, "word": "present", "finished": true, "first_response": "FORGET", "ipa_us": "/ˈpɹɛzənt/", "ipa_uk": "/ˈprezənt/", "pos": "adj. 形容词", "zh": "当前的；在场的", "cloze_en": "All members were ___ at the morning meeting.", "cloze_zh": "所有成员都出席了早上的会议。"}, {"idx": 7, "word": "presence", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/ˈpɹɛzəns/", "ipa_uk": "/pɹˈɛzəns/", "pos": "n.", "zh": "在场，出席", "cloze_en": "Her ___ at the meeting surprised us.", "cloze_zh": "她出席会议让我们感到意外。"}, {"idx": 8, "word": "illuminate", "finished": true, "first_response": "FORGET", "ipa_us": "/ˌɪˈɫumɪnɪt/", "ipa_uk": "/ɪlˈuːmɪnˌeɪt/", "pos": "v.", "zh": "照亮", "cloze_en": "Two lamps ___ the narrow path.", "cloze_zh": "两盏灯照亮了小路。"}, {"idx": 9, "word": "illusion", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/ˌɪˈɫuʒən/", "ipa_uk": "/ɪlˈuːʒən/", "pos": "n.", "zh": "错觉", "cloze_en": "The mirror creates an ___ of depth.", "cloze_zh": "镜子营造出纵深的错觉。"}, {"idx": 10, "word": "adapt", "finished": true, "first_response": "FORGET", "ipa_us": "/əˈdæpt/", "ipa_uk": "/ɐdˈæpt/", "pos": "v.", "zh": "适应", "cloze_en": "It took time to ___ to the cold.", "cloze_zh": "适应寒冷需要时间。"}, {"idx": 11, "word": "adopt", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/əˈdɑpt/", "ipa_uk": "/ədˈɒpt/", "pos": "v.", "zh": "采纳；收养", "cloze_en": "The committee decided to ___ the new safety standard.", "cloze_zh": "委员会决定采纳新的安全标准。"}, {"idx": 12, "word": "infect", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/ˌɪnˈfɛkt/", "ipa_uk": "/ɪnfˈɛkt/", "pos": "v.", "zh": "使感染", "cloze_en": "The virus can ___ healthy cells.", "cloze_zh": "这种病毒能感染健康细胞。"}, {"idx": 13, "word": "infection", "finished": true, "first_response": "FORGET", "ipa_us": "/ˌɪnˈfɛkʃən/", "ipa_uk": "/ɪnfˈɛkʃən/", "pos": "n.", "zh": "感染", "cloze_en": "Wash the cut to prevent ___.", "cloze_zh": "清洗伤口以防感染。"}, {"idx": 14, "word": "statistic", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/stəˈtɪstɪk/", "ipa_uk": "/stɐtˈɪstɪk/", "pos": "n.", "zh": "一项统计数据", "cloze_en": "One ___ alone cannot explain the trend.", "cloze_zh": "单凭一个统计数字解释不了这个趋势。"}, {"idx": 15, "word": "statistics", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/stəˈtɪstɪks/", "ipa_uk": "/stɐtˈɪstɪks/", "pos": "n. pl.", "zh": "统计数据", "cloze_en": "The latest ___ show a rise in sales.", "cloze_zh": "最新统计数据显示销量上升。"}, {"idx": 16, "word": "contract", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/ˈkɑnˌtɹækt/", "ipa_uk": "/ˈkɒntrækt/", "pos": "n.", "zh": "合同", "cloze_en": "Read the ___ before you sign.", "cloze_zh": "签字前先阅读合同。"}, {"idx": 17, "word": "counteract", "finished": true, "first_response": "FORGET", "ipa_us": "/ˈkaʊntɝˌækt/", "ipa_uk": "/kˌaʊntəɹˈækt/", "pos": "v.", "zh": "抵消", "cloze_en": "Shade can ___ the warming effect of direct sunlight.", "cloze_zh": "遮阴可抵消阳光直射的升温效应。"}, {"idx": 18, "word": "conduct", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/ˈkɑndəkt/", "ipa_uk": "/ˈkɒndʌkt/", "pos": "n.", "zh": "行为，举止", "cloze_en": "Her professional ___ earned our respect.", "cloze_zh": "她的职业操守赢得了我们的尊敬。"}, {"idx": 19, "word": "architecture", "finished": true, "first_response": "FORGET", "ipa_us": "/ˈɑɹkəˌtɛktʃɝ/", "ipa_uk": "/ˈɑːkɪtˌɛktʃɐ/", "pos": "n.", "zh": "建筑风格", "cloze_en": "The town is famous for its medieval ___.", "cloze_zh": "这座小镇以中世纪建筑风格闻名。"}, {"idx": 20, "word": "archaeological", "finished": true, "first_response": "FORGET", "ipa_us": "/ˌɑɹkiəˈɫɑdʒɪkəɫ/", "ipa_uk": "/ˌɑːkiːəlˈɒdʒɪkəl/", "pos": "adj.", "zh": "考古的", "cloze_en": "The road crosses an ___ site.", "cloze_zh": "这条路穿过一处考古遗址。"}, {"idx": 21, "word": "continuous", "finished": true, "first_response": "FORGET", "ipa_us": "/kənˈtɪnjuəs/", "ipa_uk": "/kəntˈɪnjuːəs/", "pos": "adj.", "zh": "连续不断的", "cloze_en": "The pump needs a ___ supply of power.", "cloze_zh": "水泵需要持续供电。"}, {"idx": 22, "word": "deliberate", "finished": true, "first_response": "FORGET", "ipa_us": "/dɪˈɫɪbɝˌeɪt/", "ipa_uk": "/dɪˈlɪbəreɪt/", "pos": "v.", "zh": "仔细考虑，审议", "cloze_en": "The jury will ___ before reaching a verdict.", "cloze_zh": "陪审团将在作出裁决前仔细审议。"}, {"idx": 23, "word": "curiosity", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/ˌkjʊɹiˈɑsəti/", "ipa_uk": "/kjˌʊɹɪˈɒsɪti/", "pos": "n.", "zh": "好奇心", "cloze_en": "The strange sound aroused her ___.", "cloze_zh": "那个奇怪的声音激起了她的好奇心。"}, {"idx": 24, "word": "priority", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/pɹaɪˈɔɹəti/", "ipa_uk": "/pɹaɪˈɒɹɪti/", "pos": "n.", "zh": "优先事项", "cloze_en": "Repairing the roof is our first ___.", "cloze_zh": "修屋顶是我们的头等大事。"}, {"idx": 25, "word": "sustain", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/səˈsteɪn/", "ipa_uk": "/səstˈeɪn/", "pos": "v.", "zh": "维持", "cloze_en": "One well cannot ___ the whole village.", "cloze_zh": "一口井无法维持全村的生活。"}, {"idx": 26, "word": "convince", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/kənˈvɪns/", "ipa_uk": "/kənvˈɪns/", "pos": "v.", "zh": "说服", "cloze_en": "Can you ___ her to stay?", "cloze_zh": "你能说服她留下吗？"}, {"idx": 27, "word": "outweigh", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/ˈaʊtˌweɪ/", "ipa_uk": "/aʊtwˈeɪ/", "pos": "v.", "zh": "比……更重要", "cloze_en": "The benefits ___ the costs.", "cloze_zh": "收益超过了成本。"}, {"idx": 28, "word": "reinforce", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/ˌɹiɪnˈfɔɹs/", "ipa_uk": "/ɹˌiːɪnfˈɔːs/", "pos": "v.", "zh": "加固", "cloze_en": "Steel bars ___ the concrete wall.", "cloze_zh": "钢筋加固了混凝土墙。"}, {"idx": 29, "word": "transition", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/tɹænˈzɪʃən/", "ipa_uk": "/tɹænsˈɪʃən/", "pos": "n.", "zh": "过渡", "cloze_en": "The move marked a ___ to city life.", "cloze_zh": "这次搬家标志着向城市生活的过渡。"}, {"idx": 30, "word": "foundation", "finished": true, "first_response": "FAMILIAR", "ipa_us": "/faʊnˈdeɪʃən/", "ipa_uk": "/faʊndˈeɪʃən/", "pos": "n.", "zh": "地基", "cloze_en": "They laid the ___ for the house.", "cloze_zh": "他们给房子打好了地基。"}], pairs=[["strive", "thrive"], ["cave", "carve"], ["present", "presence"], ["illuminate", "illusion"], ["adapt", "adopt"], ["infect", "infection"], ["statistic", "statistics"], ["contract", "counteract"], ["architecture", "archaeological"], ["democrat", "democratic"], ["stalk", "stuck"], ["allow", "alloy"]];
@@ -124,7 +124,11 @@ let errors=new Set(),pool=[],sheet=[],cursor=0,results=new Map(),utterance,playI
 try{errors=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch(e){$('storageStatus').textContent='本机记录不可用，本次练习仍可记录错词。'}
 function remember(w,correct){if(correct)errors.delete(w.idx);else errors.add(w.idx);updateScopes();
 try{localStorage.setItem(key,JSON.stringify([...errors]))}catch(e){$('storageStatus').textContent='浏览器未能保存错词，本次练习仍可重测。'}}
-function stop(){playId++;window.speechSynthesis?.cancel();$('audioStatus').textContent=''}
+let activeAudio=null;
+function stop(){playId++;if(activeAudio){try{activeAudio.pause();activeAudio.currentTime=0}catch(e){}activeAudio=null}window.speechSynthesis?.cancel();$('audioStatus').textContent=''}
+function playVoice(word,type=2){stop();const token=playId,clean=word.trim().replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g,'');
+const audio=new Audio('https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(clean||word)+'&type='+type);activeAudio=audio;
+audio.onerror=()=>{};audio.play().catch(e=>{})}
 function speak(text,slow=false){stop();const synth=window.speechSynthesis;if(!synth){$('audioStatus').textContent='当前浏览器不支持语音朗读。';return}
 const token=playId,lang=$('accent').value,parts=slow?text.match(/(?:\S+\s*){1,3}/g):[text];let i=0;
 function part(){if(token!==playId||i===parts.length)return;utterance=new SpeechSynthesisUtterance(parts[i++]);utterance.lang=lang;
@@ -204,13 +208,14 @@ function shufflePool(previousFirst, firstIndex = 0) {
   }
 }
 
+function getLocalDateKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function saveRound() {
   const batchMode = $('mode').value === 'batch';
   const inputs = batchMode ? [...$('card').querySelectorAll('.item input')] : [$('answer')];
   const drafts = inputs.map(input => input && !input.readOnly ? input.value : '');
   const active = results.size < sheet.length && (results.size > 0 || drafts.some(Boolean));
   const saved = {
-    plan: syncedPlan, scope: $('scope').value, size: $('size').value, group: +$('group').value,
+    date: getLocalDateKey(), plan: syncedPlan, scope: $('scope').value, size: $('size').value, group: +$('group').value,
     mode: $('mode').value, accent: $('accent').value, first: sheet[0]?.idx,
     progress: active ? {order: pool.map(w => w.idx), cursor, answers: [...results], drafts} : null
   };
@@ -221,7 +226,9 @@ function saveRound() {
 function restoreRound() {
   let saved;
   try {saved = JSON.parse(localStorage.getItem(roundKey))} catch {}
-  if (saved?.plan) {
+  const todayStr = getLocalDateKey(), isNewDay = Boolean(saved?.date && saved.date !== todayStr);
+  if (isNewDay && saved) saved.progress = null;
+  if (saved?.plan && !isNewDay) {
     try {usePlan(saved.plan, true)} catch {saved = null}
   }
   updateScopes();
@@ -295,15 +302,15 @@ function spellingHint(w) {
 function render(){stop();const card=$('card');if(!sheet.length){card.textContent=!words.length?'当天计划为空。请在墨墨 App 中开启自动同步并打开当天计划，然后再次同步。':$('scope').value==='errors'?'错词本是空的。练习中拼错的词会收录在这里。':'这个范围暂无单词，可以切换到全部词。';return}if($('mode').value==='batch'){batch();return}
 const w=sheet[cursor],listen=$('mode').value==='listen'||!w.zh,graded=results.has(w.idx);
 card.innerHTML='<small class="meta">本组　'+(cursor+1)+' / '+sheet.length+'</small><h2>'+(listen?'听音，写出单词':esc(w.zh))+'</h2><p>'+esc(w.pos||'')+'</p>'+(listen&&!graded||!w.cloze_en?'':'<p class="example">'+esc(w.cloze_en)+'</p><p>'+esc(w.cloze_zh||'')+'</p>')+(!graded&&(w.finished===false||!w.zh)?spellingHint(w):'')+
-'<div class="line"><button id="read">听单词</button><button id="slow">慢读单词</button><button id="hint">首尾提示</button><button id="ipa">音标提示</button></div><p id="hints" role="status"></p><form id="entry"><label>你的拼写<br><input class="response" id="answer" maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false"></label> <button class="primary" type="submit">'+(graded?(cursor+1===sheet.length?'查看结果':'下一词'):'判分 ↵')+'</button></form><div id="feedback" aria-live="polite"></div>';
-$('ipa').disabled=!($('accent').value==='en-GB'?w.ipa_uk:w.ipa_us);$('read').onclick=()=>speak(w.word);$('slow').onclick=()=>speak(w.word,true);$('hint').onclick=()=>$('hints').textContent=w.word[0]+' ··· '+w.word.slice(-1)+'　共 '+w.word.length+' 个字母';$('ipa').onclick=()=>$('hints').textContent=$('accent').value==='en-GB'?w.ipa_uk:w.ipa_us;
+'<div class="line"><button id="readUs" type="button">美音</button><button id="readUk" type="button">英音</button><button id="hint" type="button">首尾提示</button><button id="ipa" type="button">音标提示</button></div><p id="hints" role="status"></p><form id="entry"><label>你的拼写<br><input class="response" id="answer" maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false"></label> <button class="primary" type="submit">'+(graded?(cursor+1===sheet.length?'查看结果':'下一词'):'判分 ↵')+'</button></form><div id="feedback" aria-live="polite"></div>';
+$('ipa').disabled=!($('accent').value==='en-GB'?(w.ipa_uk||w.ipa_us):(w.ipa_us||w.ipa_uk));$('readUs').onclick=()=>playVoice(w.word,2);$('readUk').onclick=()=>playVoice(w.word,1);$('hint').onclick=()=>$('hints').textContent=w.word[0]+' ··· '+w.word.slice(-1)+'　共 '+w.word.length+' 个字母';$('ipa').onclick=()=>$('hints').textContent=$('accent').value==='en-GB'?(w.ipa_uk||w.ipa_us):(w.ipa_us||w.ipa_uk);
 if(graded){$('answer').value=results.get(w.idx).given;$('answer').readOnly=true;$('feedback').innerHTML='<p>'+feedback(w)+'</p>'+(w.cloze_en?'<button id="sentence">慢速跟读例句</button>':'');if($('sentence')) $('sentence').onclick=()=>speak(w.cloze_en.replace('___',w.word),true)}
-$('entry').onsubmit=e=>{e.preventDefault();if(!graded){mark(w,$('answer').value);render()}else if(++cursor<sheet.length)render();else summary();saveRound()};$('answer').focus({preventScroll:true});if(listen&&!graded)speak(w.word)}
+$('entry').onsubmit=e=>{e.preventDefault();if(!graded){mark(w,$('answer').value);render();playVoice(w.word,2)}else if(++cursor<sheet.length)render();else summary();saveRound()};$('answer').focus({preventScroll:true});if(listen&&!graded)playVoice(w.word,$('accent').value==='en-GB'?1:2)}
 function score(){return [...results.values()].filter(r=>r.correct).length}
 function recap(){const ok=score();return '<h2>'+ok+' / '+sheet.length+' 正确</h2><p>正确率 '+Math.round(100*ok/sheet.length)+'% · 错词 '+(sheet.length-ok)+' 个</p><div class="line"><button id="again">本组再练</button><button id="copy">复制本组错词</button></div><div id="copyStatus" role="status"></div>'}
 function actions(){const missed=sheet.filter(w=>!results.get(w.idx).correct).map(w=>w.word).join('\n');$('again').onclick=()=>$('scope').value==='errors'?resetPool():openGroup();$('copy').disabled=!missed;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(missed);$('copyStatus').textContent='已复制，每行一个词。'}catch(e){$('copyStatus').innerHTML='<label>选中后复制<textarea readonly></textarea></label>';const area=$('copyStatus').querySelector('textarea');area.value=missed;area.select()}}}
 function summary(){stop();$('card').innerHTML=recap();actions()}
-function batch(){const graded=results.size===sheet.length;$('card').innerHTML='<small class="meta">本组共 '+sheet.length+' 词</small><h2>整卷默写</h2><form id="paper">'+sheet.map((w,i)=>'<div class="item"><label><b>'+(i+1)+'. '+esc(w.zh||'听音拼写')+'</b>　'+esc(w.pos||'')+'<br><span class="example">'+esc(w.cloze_en||'')+'</span><br><input id="a'+i+'" maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false" '+(graded?'readonly':'')+'></label>'+(!graded&&!w.zh?'<button type="button" data-sound="'+i+'">听单词</button>':'')+(!graded&&(w.finished===false||!w.zh)?spellingHint(w):'')+(graded?'<p>'+feedback(w)+'</p>':'')+'</div>').join('')+(graded?'':'<p><button class="primary">批改本卷</button></p>')+'</form>'+(graded?recap():'');for(const btn of $('paper').querySelectorAll('[data-sound]'))btn.onclick=()=>speak(sheet[Number(btn.dataset.sound)].word);if(graded){sheet.forEach((w,i)=>$('a'+i).value=results.get(w.idx).given);actions()}$('paper').onsubmit=e=>{e.preventDefault();if(graded)return;sheet.forEach((w,i)=>mark(w,$('a'+i).value));batch();saveRound();$('again').scrollIntoView({block:'center'})}}
+function batch(){const graded=results.size===sheet.length;$('card').innerHTML='<small class="meta">本组共 '+sheet.length+' 词</small><h2>整卷默写</h2><form id="paper">'+sheet.map((w,i)=>'<div class="item"><label><b>'+(i+1)+'. '+esc(w.zh||'听音拼写')+'</b>　'+esc(w.pos||'')+'<br><span class="example">'+esc(w.cloze_en||'')+'</span><br><input id="a'+i+'" maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false" '+(graded?'readonly':'')+'></label>'+(!graded&&!w.zh?'<button type="button" data-sound="'+i+'">听单词</button>':'')+(!graded&&(w.finished===false||!w.zh)?spellingHint(w):'')+(graded?'<p>'+feedback(w)+'</p>':'')+'</div>').join('')+(graded?'':'<p><button class="primary">批改本卷</button></p>')+'</form>'+(graded?recap():'');for(const btn of $('paper').querySelectorAll('[data-sound]'))btn.onclick=()=>playVoice(sheet[Number(btn.dataset.sound)].word,$('accent').value==='en-GB'?1:2);if(graded){sheet.forEach((w,i)=>$('a'+i).value=results.get(w.idx).given);actions()}$('paper').onsubmit=e=>{e.preventDefault();if(graded)return;sheet.forEach((w,i)=>mark(w,$('a'+i).value));batch();saveRound();$('again').scrollIntoView({block:'center'})}}
 $('scope').onchange=resetPool;$('size').onchange=groups;$('group').onchange=openGroup;$('mode').onchange=openGroup;$('accent').onchange=()=>{stop();saveRound()};
 $('shuffle').onclick=()=>{shufflePool(sheet[0]?.idx);groups()};
 $('card').addEventListener('input', event => {
@@ -334,15 +341,30 @@ $('fontSize').oninput = changeFont;
 $('settingsOpen').onclick = () => $('settings').showModal();
 $('settingsClose').onclick = () => $('settings').close();
 
-const connectedMode = location.origin === 'http://127.0.0.1:18736';
+const connectedMode = location.protocol === 'http:' || location.protocol === 'https:';
 $('connectionHelp').textContent = connectedMode
-  ? 'Token 仅在当前页面内存中保留。同步会载入当天已完成和未完成的词；练习进度保存在本机，刷新后可继续。'
-  : '双击同目录的「启动墨墨练习.command」，在打开的页面输入 Token 即可同步今日计划。';
-let ongoing;
+  ? '可勾选记住 Token，跨天将自动同步最新计划；练习进度在同一天内持久化保存。'
+  : '直接打开 HTML 为离线模式；配合服务运行（本地 .command 或 Docker 部署）即可在设置中同步墨墨计划。';
+let ongoing, hasServerToken = false;
+const TOKEN_KEY = 'maimemo-saved-token-v1';
+function loadSavedToken() {
+  try {
+    const saved = localStorage.getItem(TOKEN_KEY);
+    if (saved) { $('apiToken').value = saved; $('rememberToken').checked = true; }
+  } catch {}
+}
+function saveTokenPreference() {
+  try {
+    if ($('rememberToken').checked && $('apiToken').value.trim()) localStorage.setItem(TOKEN_KEY, $('apiToken').value.trim());
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {}
+}
+$('rememberToken').onchange = saveTokenPreference;
 function updateConnection() {
-  $('checkToken').disabled = !connectedMode || !$('apiToken').value.trim() || !!ongoing;
+  const hasToken = Boolean($('apiToken').value.trim()) || Boolean(hasServerToken);
+  $('checkToken').disabled = !connectedMode || !hasToken || Boolean(ongoing);
   $('syncToday').disabled = $('checkToken').disabled;
-  $('clearToken').disabled = !$('apiToken').value;
+  $('clearToken').disabled = !$('apiToken').value && !localStorage.getItem(TOKEN_KEY);
 }
 function cancelCheck() {
   if (ongoing) ongoing.abort();
@@ -350,40 +372,59 @@ function cancelCheck() {
   $('connectionStatus').textContent = '';
   updateConnection();
 }
-$('apiToken').oninput = cancelCheck;
+$('apiToken').oninput = () => { saveTokenPreference(); cancelCheck(); };
 $('clearToken').onclick = () => {
   $('apiToken').value = '';
+  $('rememberToken').checked = false;
+  try { localStorage.removeItem(TOKEN_KEY); } catch {}
   cancelCheck();
   $('apiToken').focus();
 };
-async function connect(sync) {
+async function connect(sync, auto = false) {
   if (!connectedMode || ongoing) return;
+  const tokenVal = $('apiToken').value.trim() || (hasServerToken ? 'env' : '');
+  if (!tokenVal && !hasServerToken) {
+    if (!auto) $('connectionStatus').textContent = '请先输入墨墨 API Token。';
+    return;
+  }
+  saveTokenPreference();
   const controller = new AbortController();
   ongoing = controller;
   const timeout = setTimeout(() => controller.abort(), sync ? 90000 : 15000);
   updateConnection();
-  $('connectionStatus').textContent = sync ? '正在读取当天的全部单词…' : '正在验证…';
+  if (auto) $('deckSource').textContent = '正在自动同步今日计划…';
+  else $('connectionStatus').textContent = sync ? '正在读取当天的全部单词…' : '正在验证…';
   try {
     const response = await fetch(sync ? '/api/today' : '/api/progress', {
       method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error',
-      headers: {Authorization: 'Bearer ' + $('apiToken').value.trim()}, signal: controller.signal
+      headers: {Authorization: 'Bearer ' + tokenVal}, signal: controller.signal
     });
     if (ongoing !== controller) return;
     if (!response.ok) {
       const message = {401:'Token 无效，请重新输入。',403:'访问被拒绝，请检查 Token 权限。',429:'请求过于频繁，请稍后重试。'};
-      $('connectionStatus').textContent = message[response.status] || '墨墨接口暂时无法返回数据，请稍后重试。';
+      const err = message[response.status] || '墨墨接口暂时无法返回数据，请稍后重试。';
+      $('connectionStatus').textContent = err;
+      if (auto) $('deckSource').textContent = '自动同步失败：' + err;
       return;
     }
     const data = await response.json();
     if (ongoing !== controller) return;
     if (sync) {
       usePlan(data);
-      $('connectionStatus').textContent = words.length ? '已载入 ' + words.length + ' 个词。关闭设置即可开始练习。' : '当天计划为空。请先打开墨墨 App 并开启自动同步。';
+      $('connectionStatus').textContent = words.length ? '已载入 ' + words.length + ' 个词。' + (auto ? '（今日计划已自动刷新）' : '关闭设置即可开始练习。') : '当天计划为空。请先打开墨墨 App 并开启自动同步。';
+      if (auto) {
+        $('audioStatus').textContent = '✅ 已自动同步今日计划（共 ' + words.length + ' 词）';
+        setTimeout(() => { if ($('audioStatus').textContent.includes('已自动同步今日计划')) $('audioStatus').textContent = ''; }, 5000);
+      }
       return;
     }
     $('connectionStatus').textContent = '已连接 · 今日已完成 ' + data.finished + ' / ' + data.total + ' 个词。';
   } catch {
-    if (ongoing === controller) $('connectionStatus').textContent = '连接中断或超时，请检查网络并确认启动窗口仍在运行。';
+    if (ongoing === controller) {
+      const err = '连接中断或超时，请检查网络并确认启动窗口仍在运行。';
+      $('connectionStatus').textContent = err;
+      if (auto) $('deckSource').textContent = '自动同步超时，已载入离线词表。';
+    }
   } finally {
     clearTimeout(timeout);
     if (ongoing === controller) {ongoing = undefined; updateConnection()}
@@ -391,5 +432,30 @@ async function connect(sync) {
 }
 $('checkToken').onclick = () => connect(false);
 $('syncToday').onclick = () => connect(true);
-updateConnection();
+async function initServerAndAutoSync() {
+  loadSavedToken();
+  if (connectedMode) {
+    try {
+      const res = await fetch('/api/config', {cache: 'no-store'});
+      if (res.ok) {
+        const conf = await res.json();
+        if (conf.has_server_token) {
+          hasServerToken = true;
+          if (!$('apiToken').value) $('apiToken').placeholder = '已由服务端/Docker环境变量配置';
+          $('connectionHelp').textContent = '已检测到服务端配置的 Token，每日访问将自动拉取当天学习计划。';
+        }
+      }
+    } catch {}
+  }
+  updateConnection();
+  const tokenAvailable = Boolean($('apiToken').value.trim()) || Boolean(hasServerToken);
+  const todayStr = getLocalDateKey();
+  let savedRound;
+  try { savedRound = JSON.parse(localStorage.getItem(roundKey)); } catch {}
+  if (connectedMode && tokenAvailable) {
+    const needSync = !savedRound?.plan || savedRound?.date !== todayStr;
+    if (needSync) connect(true, true);
+  }
+}
+initServerAndAutoSync();
 </script></body></html>
