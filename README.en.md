@@ -14,8 +14,11 @@ Recognizing a word during flashcard review does not guarantee accurate spelling 
 
 - **Zero Dependencies, Works Offline**: Open `maimemo_spelling_check.html` directly in any browser. Includes an embedded **Kalam** handwriting font and a 1,000+ word built-in dictionary.
 - **Natural Human Dual Audio (US & UK)**: Leverages Youdao voice streams (**US `type=2`** and **UK `type=1`**). **American voice plays automatically upon grading** for instantaneous auditory reinforcement.
+- **Dual-Platform Sync (MaiMemo & Eudic)**:
+  - **MaiMemo**: Fetches both completed and pending words from today's daily study plan.
+  - **Eudic (欧路词典)**: Lists and syncs your default **New-Word Notebook (我的生词本)**, any custom vocabulary book, or all books merged via the Eudic Open API (`EUDIC_TOKEN` env var or web settings).
 - **Automatic Daily Refresh**:
-  1. *Docker setup*: Define `MAIMEMO_TOKEN` in `docker-compose.yml` for zero-click automatic daily updates.
+  1. *Docker setup*: Define `MAIMEMO_TOKEN` and/or `EUDIC_TOKEN` in `docker-compose.yml` for zero-click automatic daily updates.
   2. *Web client*: Check "Remember Token on this device".
   3. The app automatically detects local date transitions to pull fresh words, while preserving active mid-exercise progress within the same day.
 - **Full Daily Plan Sync (Completed + Pending)**: Runs via `server.py` (or `docker compose up -d`) to fetch both completed and pending words from the MaiMemo Open API.
@@ -45,7 +48,7 @@ Recognizing a word during flashcard review does not guarantee accurate spelling 
 ![MaiMemo Daily Plan Sync & Settings Modal](./docs/screenshots/03-maimemo-sync-settings.png)
 
 - Automatically fetches fresh study plans upon date transition.
-- Customize English writing typography across **Kalam Handwriting**, **Serif**, **Sans-serif**, and **Monospace** fonts with live `18 px – 38 px` sizing.
+- Customize English writing typography across **Sans-serif** (default), **Agrave Pro Handwriting**, **Kalam Handwriting**, **Serif**, and **Monospace** fonts with live `18 px – 38 px` sizing.
 
 ---
 
@@ -76,4 +79,4 @@ Open `http://<your-host-ip>:18736` in your browser. Configure `MAIMEMO_TOKEN` in
 
 ## License
 
-Released under the [MIT License](./LICENSE). Embedded **Kalam** font © Indian Type Foundry under the SIL Open Font License 1.1.
+Released under the [MIT License](./LICENSE). Embedded **Agrave Pro** and **Kalam** fonts are licensed under the SIL Open Font License 1.1.

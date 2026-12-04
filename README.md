@@ -26,7 +26,9 @@
   1. **Docker / 环境变量托管（推荐）**：在 `docker-compose.yml` 中配置 `MAIMEMO_TOKEN`，每天打开网页自动检测日期变动，静默自动拉取当天最新计划，无需手动点开设置。
   2. **网页端「记住 Token」**：在设置面板勾选「在此设备记住 Token」，跨天打开时前端自动识别新日期并拉取新单词。
   3. **单日内刷新保持进度**：作答过程中刷新页面，答题进度与题号精确持久化（如做至 `3/20` 刷新后仍为 `3/20`）；未作答或已完成刷新时自动重新乱序洗牌。
-- **墨墨今日完整计划同步**：通过轻量 Python 服务（支持 macOS 双击 `启动墨墨练习.command` 或 Docker 容器化运行）连接墨墨开放 API，一键拉取当天**已完成**与**未完成（待背新词）**的全部计划词表（自动分页突破 1,000 词限制）。
+- **墨墨 & 欧路词典双平台同步**：通过轻量 Python 服务（支持 macOS 双击 `启动墨墨练习.command` 或 Docker 容器化运行）：
+  - **墨墨背单词**：一键拉取当天**已完成**与**未完成（待背新词）**的全部计划词表（自动分页突破 1,000 词限制）；
+  - **欧路词典（新增）**：支持连接欧路开放 API，获取**「我的生词本」**及所有自定义**单词本**（支持按单个词本或「全部词本合并」一键同步，自动解析欧路释义、音标与上下文例句）。
 - **隐私与凭据安全**：服务端严格校验 Origin 与 Host 同源标头，杜绝跨站伪造；若不勾选记住 Token，Token 仅在当前会话内存中驻留。
 - **中国传统色纸感视觉**：苍绿（`#223e36`）、青灰（`#2b333e`）、银白（`#f1f0ed`）与雪白（`#fffef9`），还原安静沉浸的纸质练习本体验。
 
@@ -61,7 +63,7 @@
 - **每日全自动静默刷新**：
   - 勾选「在此设备记住 Token」或在 Docker 中配置 `MAIMEMO_TOKEN`，系统每天首次打开时会自动检测本地日期；若跨入新的一天，自动拉取当天墨墨计划并重置题库，全程无需点开设置。
   - 同一天内刷新则自动保留未写完的题目进度与草稿，不中断正在进行的练习。
-- **四款英文字体与字号无级调节**：内置开源 **Kalam 手写体**、衬线体、无衬线体与等宽体，搭配 `18 px – 38 px` 实时字号滑块，完美适配手机竖屏与桌面宽屏。
+- **五款英文字体与字号无级调节**：默认采用清晰易读的 **无衬线体**，内置开源 **Agrave Pro 手写体** 与 **Kalam 手写体**（WOFF2/TTF 离线内嵌），另支持衬线体与等宽体，搭配 `18 px – 38 px` 实时字号滑块，完美适配手机竖屏与桌面宽屏。
 
 ---
 
@@ -87,8 +89,10 @@
          - HOST=0.0.0.0
          - PORT=18736
          - NO_BROWSER=1
-         # 【推荐】配置墨墨 Token，每日打开自动同步新词
+         # 【推荐】配置墨墨 Token 或欧路词典 Token（二选一或同时配置），每日打开自动同步
          - MAIMEMO_TOKEN=your_maimemo_api_token_here
+         # - EUDIC_TOKEN=NIS your_eudic_api_token_here
+         # - EUDIC_LANGUAGE=en
    ```
 2. **一键启动**：
    ```bash
@@ -134,8 +138,11 @@
 
 - **Single-File & Zero Dependencies**: Open `maimemo_spelling_check.html` directly in any modern browser—embedded **Kalam** handwriting font and 1,000+ word offline dictionary included.
 - **Natural Human US/UK Audio**: Word pronunciations are streamed directly via professional Youdao voice endpoints (**US `type=2`** & **UK `type=1`**). **American pronunciation plays automatically immediately upon submitting/grading** to reinforce phonological memory.
+- **Dual-Platform Sync (MaiMemo & Eudic / 欧路词典)**:
+  - **MaiMemo**: Fetches both completed and pending words from today's study plan (automatically subdividing plans over 1,000 words).
+  - **Eudic (欧路词典)**: Connects to the Eudic Open API (`api.frdic.com`) to list and sync your default **New-Word Notebook (我的生词本)**, any custom vocabulary book, or all books combined—automatically parsing meanings, phonetics, and context sentences.
 - **Automatic Daily Sync & Docker Integration**:
-  1. Set `MAIMEMO_TOKEN` in `docker-compose.yml` for zero-touch, automatic daily plan fetching when a new day arrives.
+  1. Set `MAIMEMO_TOKEN` and/or `EUDIC_TOKEN` in `docker-compose.yml` for zero-touch, automatic daily updates.
   2. Or check "Remember Token on this device" in the web UI.
   3. Intelligently preserves active session progress within the same day (`3/20` remains `3/20` on reload), while automatically shuffling fresh batches on a new day.
 - **Docker Ready**: First-class support for Docker and Docker Compose for 24/7 self-hosting on NAS, homelabs, or cloud servers.
@@ -164,7 +171,7 @@
 ![MaiMemo Sync & Settings](./docs/screenshots/03-maimemo-sync-settings.png)
 
 - Automatically fetches fresh study plans upon date transition.
-- Customize fonts (Kalam handwriting, Serif, Sans, Mono) and font sizes (`18px – 38px`).
+- Customize fonts (Sans-serif default, Agrave Pro handwriting, Kalam handwriting, Serif, Mono) and font sizes (`18px – 38px`).
 
 ---
 
@@ -184,4 +191,4 @@ Access `http://<your-ip>:18736` in your browser.
 ### License
 
 - Code released under the [MIT License](./LICENSE).
-- Kalam font © Indian Type Foundry under the SIL Open Font License 1.1.
+- Embedded **Agrave Pro** font (SIL Open Font License 1.1) and **Kalam** font © Indian Type Foundry (SIL Open Font License 1.1).
